@@ -57,7 +57,7 @@ const filtered = computed(() =>
     <div class="grid">
       <div v-for="item in filtered" :key="item.src" class="card" @click="selected = item">
         <img v-if="item.type === 'image'" :src="item.src" :alt="item.name" loading="lazy" />
-        <video v-else :src="item.src" muted preload="metadata" />
+        <video v-else :src="item.src + '#t=2'" muted preload="metadata" />
         <span>{{ item.name }}</span>
       </div>
     </div>
