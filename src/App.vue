@@ -1,177 +1,203 @@
 <script setup>
-import { ref, computed } from 'vue'
-
-// Auto-read all images in the folder
-const imageModules = import.meta.glob('./assets/images/*.{jpg,jpeg,png,webp,gif}', {
-  eager: true,
-  import: 'default'
-})
-
-// Auto-read all videos in the folder
-const videoModules = import.meta.glob('./assets/videos/*.{mp4,webm}', {
-  eager: true,
-  import: 'default'
-})
-
-function cleanName(path) {
-  return path
-    .split('/').pop()              // get filename only
-    .replace(/\.[^/.]+$/, '')      // remove extension
-    .replace(/[-_]/g, ' ')         // beach-day_01 -> beach day 01
-    .replace(/\b\w/g, c => c.toUpperCase()) // capitalize
-}
-
-const images = Object.entries(imageModules).map(([path, src]) => ({
-  type: 'image',
-  name: cleanName(path),
-  src
-}))
-
-const videos = Object.entries(videoModules).map(([path, src]) => ({
-  type: 'video',
-  name: cleanName(path),
-  src
-}))
-
-const items = [...images, ...videos]
-const selected = ref(null)
-const filter = ref('all')
-
-const filtered = computed(() =>
-  filter.value === 'all' ? items : items.filter(i => i.type === filter.value)
-)
+import { ref } from 'vue'
+const open = ref(false)
 </script>
 
 <template>
-  <main>
-    <h1>Mary Jane Nazar</h1>
+  <header class="topbar">
+    <div class="container bar-inner">
+      <RouterLink to="/" class="brand">
+        <span class="monogram">MN</span>
+        <span class="brand-text">
+          <strong>Mary Jane Nazar</strong>
+          <small>Work Documentation</small>
+        </span>
+      </RouterLink>
 
-    <div class="filters">
-      <button @click="filter = 'all'" :class="{ active: filter === 'all' }">All</button>
-      <button @click="filter = 'image'" :class="{ active: filter === 'image' }">Images</button>
-      <button @click="filter = 'video'" :class="{ active: filter === 'video' }">Videos</button>
+      <nav>
+        <RouterLink to="/">Dashboard</RouterLink>
+
+        <div class="dropdown" @mouseenter="open = true" @mouseleave="open = false">
+          <button type="button" @click="open = !open" :class="{ active: $route.path.startsWith('/fruit-vege') }">
+            Fruit / Vegetable Picking
+            <span class="chev">▾</span>
+          </button>
+          <div v-show="open" class="menu-wrap">
+            <div class="menu">
+              <RouterLink to="/fruit-vege/dalandan" @click="open = false">Dalandan</RouterLink>
+              <RouterLink to="/fruit-vege/chili" @click="open = false">Chili</RouterLink>
+              <RouterLink to="/fruit-vege/papaya" @click="open = false">Papaya</RouterLink>
+              <RouterLink to="/fruit-vege/okra" @click="open = false">Okra</RouterLink>
+            </div>
+          </div>
+        </div>
+
+        <RouterLink to="/buffalo-training">Buffalo Training</RouterLink>
+        <RouterLink to="/swine-training">Swine Training</RouterLink>
+      </nav>
     </div>
+  </header>
 
-    <p v-if="filtered.length === 0">No files found. Add files to src/assets/images or src/assets/videos</p>
-
-    <div class="grid">
-      <div v-for="item in filtered" :key="item.src" class="card" @click="selected = item">
-        <img v-if="item.type === 'image'" :src="item.src" :alt="item.name" loading="lazy" />
-        <video v-else :src="item.src + '#t=2'" muted preload="metadata" />
-        <span>{{ item.name }}</span>
-      </div>
-    </div>
-
-    <!-- Fullscreen viewer -->
-    <div v-if="selected" class="viewer" @click="selected = null">
-      <img v-if="selected.type === 'image'" :src="selected.src" />
-      <video v-else :src="selected.src" controls autoplay @click.stop />
-      <button class="close">✕</button>
-    </div>
-  </main>
+  <div class="container">
+    <RouterView />
+  </div>
 </template>
+
 <style scoped>
-main {
-  max-width: 1100px;
+.container {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 20px;
-  font-family: Georgia, serif;
-  min-height: 100vh;
-  background: #f7ecec;
+  padding: 0 24px;
 }
-h1 {
-  color: #7d4a57;
-  text-align: center;
-  font-weight: normal;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  font-size: 26px;
-  margin: 0;
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e5e7eb;
 }
-.filters {
+
+.bar-inner {
+  height: 80px;
   display: flex;
-  gap: 8px;
-  margin: 22px 0 26px;
-  justify-content: center;
-  flex-wrap: wrap;
-  font-family: sans-serif;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
 }
-.filters button {
-  padding: 8px 20px;
-  border-radius: 999px;
-  border: 1px solid #d8b4bc;
-  background: transparent;
-  color: #7d4a57;
-  cursor: pointer;
-  transition: .2s;
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: #111827;
+  flex-shrink: 0;
 }
-.filters button:hover {
-  background: #efe0e2;
-}
-.filters button.active {
-  background: #c48b9a;
+
+.monogram {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #14532d;
   color: white;
-  border-color: #c48b9a;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 18px;
-}
-.card {
-  cursor: pointer;
-  background: #fffafa;
-  padding: 10px 10px 6px;
-  border-radius: 6px;
-  box-shadow: 0 4px 16px rgba(125,74,87,.10);
-  transition: .2s;
-}
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px rgba(125,74,87,.16);
-}
-.card img, .card video {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 4px;
-  background: #e8d5d8;
-  display: block;
-  filter: saturate(.92);
-}
-.card span {
-  display: block;
-  text-align: center;
-  padding: 10px 4px 6px;
-  font-size: 13px;
-  letter-spacing: .5px;
-  color: #5d4037;
-}
-.viewer {
-  position: fixed;
-  inset: 0;
-  background: rgba(46,32,36,.94);
   display: grid;
   place-items: center;
-  z-index: 10;
-  padding: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  flex-shrink: 0;
 }
-.viewer img, .viewer video {
-  max-width: 100%;
-  max-height: 90vh;
-  border-radius: 6px;
+
+.brand-text {
+  text-align: left;
 }
-.close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  font-size: 18px;
-  background: #c48b9a;
+
+.brand strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.15;
+  margin-left: 0;
+}
+
+.brand small {
+  display: block;
+  font-size: 11px;
+  color: #6b7280;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  margin-top: 3px;
+  margin-left: 0;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+nav>a,
+.dropdown>button {
+  padding: 8px 13px;
+  border-radius: 8px;
+  color: #4b5563;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  background: none;
   border: none;
-  color: white;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
   cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+nav>a:hover,
+.dropdown>button:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+nav>a.router-link-exact-active,
+.dropdown>button.active {
+  background: #ecfdf5;
+  color: #14532d;
+  font-weight: 600;
+}
+
+.chev {
+  font-size: 11px;
+  margin-left: 2px;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.menu-wrap {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding-top: 8px;
+  min-width: 220px;
+}
+
+.menu {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .10);
+  display: flex;
+  flex-direction: column;
+}
+
+.menu a {
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #374151;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.menu a:hover,
+.menu a.router-link-exact-active {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+@media (max-width: 900px) {
+  .bar-inner {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    gap: 12px;
+  }
+
+  nav {
+    flex-wrap: wrap;
+  }
 }
 </style>

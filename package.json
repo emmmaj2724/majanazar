@@ -10,7 +10,8 @@
     "deploy": "npm run build && gh-pages -d dist"
   },
   "dependencies": {
-    "vue": "^3.5.48"
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.9.2",
