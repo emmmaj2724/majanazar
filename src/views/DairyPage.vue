@@ -18,13 +18,14 @@ const captions = [
     { title: 'Compacting Soya Feed', caption: 'Compacting soya inside a drum by stepping on it to pack it tightly, helping remove air pockets before storage as buffalo feed.' },
     { title: 'Pen Cleaning and Animal Handling', caption: 'Handling buffaloes inside the pen while cleaning the floor area, ensuring the animals are moved safely during daily barn cleaning.' },
     { title: 'Pen Cleaning and Animal Handling', caption: 'Handling buffaloes inside the pen while cleaning the floor area, ensuring the animals are moved safely during daily barn cleaning.' },
-    { title: 'Additional Farm Work', caption: 'Helping carry and load heavy sacks as a team, assisting with general farm work beyond daily dairy and buffalo care duties.' },
+    { title: 'Additional Farm Work', thumb: 9, caption: 'Helping carry and load heavy sacks as a team, assisting with general farm work beyond daily dairy and buffalo care duties.' },
 ]
 
 const items = videos.map((src, i) => ({
     src,
     title: captions[i]?.title || `Dairy ${i + 1}`,
     caption: captions[i]?.caption || '',
+    thumb: captions[i]?.thumb ?? 1,
 }))
 
 const selected = ref(null)
@@ -53,7 +54,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
         <article v-for="(item, i) in items" :key="item.src" class="row" :class="{ reverse: i % 2 === 1 }">
             <figure @click="open(i)">
-                <video :src="item.src" preload="metadata" muted playsinline></video>
+                <video :src="item.src + '#t=' + item.thumb" preload="metadata" muted playsinline></video>
                 <span class="play">▶</span>
             </figure>
             <div class="text">
