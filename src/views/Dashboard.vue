@@ -1,88 +1,171 @@
 <script setup>
-const pages = [
-    { title: 'Citrus / Dalandan', desc: 'Picking work documentation', icon: '🍃', to: '/fruit-vege/dalandan' },
-    { title: 'Chili / Siling Haba ', desc: 'Picking work documentation', icon: '🌶️', to: '/fruit-vege/chili' },
-    // add more pages here later
-    // { title: 'Dairy Farm', desc: 'Milking documentation', icon: '🐄', to: '/dairy' },
+const groups = [
+    {
+        label: 'Fruit / Vegetable Picking',
+        pages: [
+            { title: 'Citrus / Dalandan', desc: 'Picking, sorting and packing dalandan', icon: '🍃', to: '/fruit-vege/dalandan' },
+            { title: 'Chili / Siling Haba', desc: 'Picking and packaging chili by hand', icon: '🌶️', iconClass: 'green-chili', to: '/fruit-vege/chili' },
+            { title: 'String Beans / Sitaw na Turo', desc: 'Harvesting long string beans from vines', icon: '🫛', to: '/fruit-vege/sitaw' },
+        ],
+    },
+    {
+        label: 'Livestock / Dairy Farming',
+        pages: [
+            { title: 'Dairy Farmer', desc: 'Buffalo feeding, milking support and pen care', icon: '🐃', to: '/dairy-farmer' },
+        ],
+    },
+    {
+        label: 'Credentials',
+        pages: [
+            { title: 'Certificates', desc: 'Employment and training certificates', icon: '🎓', to: '/certificates' },
+        ],
+    },
 ]
 </script>
 
 <template>
-    <main>
-        <h1>Dashboard</h1>
+    <main class="page">
+        <header class="page-header">
+            <p class="eyebrow">Mary Jane Nazar</p>
+            <h1>Work Documentation</h1>
+            <p class="subtitle">Photo and video documentation of farm work experience in fruit and vegetable picking and
+                dairy buffalo farming.</p>
+        </header>
 
-        <div class="grid">
-            <RouterLink v-for="p in pages" :key="p.to" :to="p.to" class="card">
-                <div class="icon">{{ p.icon }}</div>
-                <h2>{{ p.title }}</h2>
-                <p>{{ p.desc }}</p>
-            </RouterLink>
-        </div>
+        <section v-for="group in groups" :key="group.label" class="group">
+            <h2 class="group-label">{{ group.label }}</h2>
+            <div class="grid">
+                <RouterLink v-for="p in group.pages" :key="p.to" :to="p.to" class="card">
+                    <div class="icon" :class="p.iconClass">{{ p.icon }}</div>
+                    <h3>{{ p.title }}</h3>
+                    <p>{{ p.desc }}</p>
+                    <span class="view">View documentation →</span>
+                </RouterLink>
+            </div>
+        </section>
     </main>
 </template>
 
 <style scoped>
-main {
-    /* max-width: 1000px; margin: 0 auto; */
-    width: 100%;
-    margin: 0;
-    padding: 40px 24px;
+.page {
+    padding: 64px 24px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
 }
 
-h1 {
+.green-chili {
+    filter: hue-rotate(100deg) saturate(1);
+}
+
+.page-header {
     text-align: center;
-    color: #7d4a57;
-    font-family: Georgia, serif;
-    font-weight: normal;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.eyebrow {
+    margin: 0 0 14px;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: 3px;
     text-transform: uppercase;
-    margin: 0;
+    color: #14532d;
 }
 
-.sub {
-    text-align: center;
-    color: #999;
-    letter-spacing: 2px;
+.page-header h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 44px;
+    font-weight: 500;
+    color: #111827;
+}
+
+.subtitle {
+    margin: 16px 0 0;
+    color: #6b7280;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.group-label {
     font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
     text-transform: uppercase;
+    color: #14532d;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 18px;
-    margin-top: 32px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
 }
 
 .card {
     background: white;
-    border: 1px solid #efe0e2;
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
-    padding: 28px 22px;
+    padding: 32px 26px;
     text-decoration: none;
     color: inherit;
-    box-shadow: 0 4px 16px rgba(125, 74, 87, .08);
     transition: .2s;
 }
 
 .card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 24px rgba(125, 74, 87, .15);
+    border-color: #14532d;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, .08);
 }
 
 .icon {
     font-size: 40px;
+    line-height: 1;
 }
 
-.card h2 {
-    margin: 14px 0 6px;
-    font-size: 18px;
-    color: #5d4037;
+.card h3 {
+    margin: 18px 0 8px;
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 500;
+    color: #111827;
 }
 
 .card p {
     margin: 0;
-    color: #888;
-    font-size: 14px;
+    color: #6b7280;
+    font-size: 14.5px;
+    line-height: 1.6;
+}
+
+.view {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #14532d;
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .page {
+        padding: 40px 0 64px;
+    }
+
+    .page-header h1 {
+        font-size: 34px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
 }
 </style>

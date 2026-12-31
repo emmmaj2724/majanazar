@@ -26,14 +26,13 @@ const open = ref(false)
             <div class="menu">
               <RouterLink to="/fruit-vege/dalandan" @click="open = false">Dalandan</RouterLink>
               <RouterLink to="/fruit-vege/chili" @click="open = false">Chili</RouterLink>
-              <RouterLink to="/fruit-vege/papaya" @click="open = false">Papaya</RouterLink>
-              <RouterLink to="/fruit-vege/okra" @click="open = false">Okra</RouterLink>
+              <RouterLink to="/fruit-vege/sitaw" @click="open = false">Sitaw</RouterLink>
             </div>
           </div>
         </div>
 
-        <RouterLink to="/buffalo-training">Buffalo Training</RouterLink>
-        <RouterLink to="/swine-training">Swine Training</RouterLink>
+        <RouterLink to="/dairy-farmer">Dairy Farmer</RouterLink>
+        <RouterLink to="/certificates">Certificates</RouterLink>
       </nav>
     </div>
   </header>
