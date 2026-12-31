@@ -1,10 +1,9 @@
 <script setup>
-// Auto-load all images inside src/assets/images/Dalandan/
-const modules = import.meta.glob('../assets/images/Dalandan/*.jpg', {
-    eager: true,
-    import: 'default',
-})
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 
+const modules = import.meta.glob('../assets/images/Dalandan/*.{jpg,jpeg,png,webp}', {
+    eager: true, import: 'default',
+})
 const images = Object.keys(modules)
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((path) => modules[path])
@@ -22,6 +21,22 @@ const photos = images.map((src, i) => ({
     title: captions[i]?.title || `Dalandan ${i + 1}`,
     caption: captions[i]?.caption || '',
 }))
+
+// Lightbox
+const selected = ref(null)
+const current = computed(() => selected.value === null ? null : photos[selected.value])
+function open(i) { selected.value = i }
+function close() { selected.value = null }
+function next() { selected.value = (selected.value + 1) % photos.length }
+function prev() { selected.value = (selected.value - 1 + photos.length) % photos.length }
+function onKey(e) {
+    if (selected.value === null) return
+    if (e.key === 'Escape') close()
+    if (e.key === 'ArrowRight') next()
+    if (e.key === 'ArrowLeft') prev()
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
@@ -29,33 +44,40 @@ const photos = images.map((src, i) => ({
         <header class="page-header">
             <p class="eyebrow">Fruit / Vegetable Picking</p>
             <h1>Citrus / Dalandan</h1>
-            <p class="subtitle">
-                Picking work documentation showing harvesting, sorting, and handling
-                of dalandan fruits in the orchard.
-            </p>
+            <p class="subtitle">Picking work documentation showing harvesting, sorting, and handling of dalandan fruits
+                in the orchard.</p>
         </header>
 
         <article v-for="(photo, i) in photos" :key="photo.src" class="row" :class="{ reverse: i % 2 === 1 }">
-            <figure>
+            <figure @click="open(i)">
                 <img :src="photo.src" :alt="photo.title" loading="lazy" />
             </figure>
-
             <div class="text">
                 <span>{{ String(i + 1).padStart(2, '0') }}</span>
                 <h2>{{ photo.title }}</h2>
                 <p>{{ photo.caption }}</p>
             </div>
         </article>
+
+        <div v-if="current" class="lightbox" @click="close">
+            <button class="close" @click="close">×</button>
+            <button class="nav prev" @click.stop="prev">‹</button>
+            <figure class="lightbox-figure" @click.stop>
+                <img :src="current.src" :alt="current.title" />
+                <figcaption><strong>{{ current.title }}</strong><span>{{ current.caption }}</span></figcaption>
+            </figure>
+            <button class="nav next" @click.stop="next">›</button>
+            <p class="counter">{{ selected + 1 }} / {{ photos.length }}</p>
+        </div>
     </main>
 </template>
 
 <style scoped>
 .page {
-    /* desktop side padding */
-    padding: 48px 64px 80px;
+    padding: 64px 96px 96px;
     display: flex;
     flex-direction: column;
-    gap: 72px;
+    gap: 96px;
 }
 
 .page-header {
@@ -91,35 +113,44 @@ const photos = images.map((src, i) => ({
 
 .row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 52px;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 64px;
     align-items: center;
 }
 
-.row .text {
-    text-align: left;
+.row.reverse {
+    grid-template-columns: .85fr 1.15fr;
 }
 
 .row.reverse figure {
     order: 2;
-    grid-template-columns: .85fr 1.15fr;
 }
 
 .row.reverse .text {
     order: 1;
-    text-align: right;
+}
+
+.text {
+    text-align: left;
 }
 
 figure {
     margin: 0;
+    cursor: zoom-in;
+    overflow: hidden;
+    border-radius: 18px;
 }
 
 figure img {
     width: 100%;
-    aspect-ratio: 3 / 3;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: 18px;
     display: block;
+    transition: transform .3s;
+}
+
+figure:hover img {
+    transform: scale(1.03);
 }
 
 .text span {
@@ -150,13 +181,104 @@ figure img {
     max-width: 460px;
 }
 
-.row.reverse .text p {
-    margin-left: auto;
+/* Lightbox */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, .92);
+    display: grid;
+    place-items: center;
+    padding: 40px 80px;
+}
+
+.lightbox-figure {
+    cursor: default;
+    overflow: visible;
+    text-align: center;
+}
+
+.lightbox-figure img {
+    max-width: 100%;
+    max-height: 80vh;
+    width: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    margin: 0 auto;
+}
+
+.lightbox-figure:hover img {
+    transform: none;
+}
+
+.lightbox figcaption {
+    color: white;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lightbox figcaption span {
+    color: rgba(255, 255, 255, .75);
+    font-size: 14px;
+}
+
+.lightbox button {
+    position: absolute;
+    background: rgba(255, 255, 255, .12);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.lightbox button:hover {
+    background: rgba(255, 255, 255, .25);
+}
+
+.close {
+    top: 20px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 28px;
+}
+
+.nav {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 32px;
+}
+
+.prev {
+    left: 20px;
+}
+
+.next {
+    right: 20px;
+}
+
+.counter {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255, 255, 255, .8);
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin: 0;
 }
 
 @media (max-width: 900px) {
     .page {
-        padding: 36px 24px 64px;
+        padding: 40px 32px 72px;
     }
 }
 
@@ -164,7 +286,6 @@ figure img {
     .page {
         gap: 48px;
         padding: 28px 0 56px;
-        /* no extra side padding on mobile, container already has 24px */
     }
 
     .page-header {
@@ -176,28 +297,31 @@ figure img {
         font-size: 34px;
     }
 
-    .row {
+    .row,
+    .row.reverse {
         grid-template-columns: 1fr;
         gap: 20px;
-    }
-
-    .row .text {
-        order: initial;
-        text-align: left;
     }
 
     .row.reverse figure,
     .row.reverse .text {
         order: initial;
-        text-align: left;
-    }
-
-    .row.reverse .text p {
-        margin-left: 0;
     }
 
     .text h2 {
         font-size: 26px;
+    }
+
+    .lightbox {
+        padding: 24px 12px;
+    }
+
+    .prev {
+        left: 8px;
+    }
+
+    .next {
+        right: 8px;
     }
 }
 </style>

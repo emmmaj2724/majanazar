@@ -1,6 +1,7 @@
 <script setup>
 const pages = [
-    { title: 'Citrus / Dalandan', desc: 'Picking work documentation', icon: '🍃', to: '/dalandan' },
+    { title: 'Citrus / Dalandan', desc: 'Picking work documentation', icon: '🍃', to: '/fruit-vege/dalandan' },
+    { title: 'Chili / Siling Haba ', desc: 'Picking work documentation', icon: '🌶️', to: '/fruit-vege/chili' },
     // add more pages here later
     // { title: 'Dairy Farm', desc: 'Milking documentation', icon: '🐄', to: '/dairy' },
 ]
@@ -9,7 +10,6 @@ const pages = [
 <template>
     <main>
         <h1>Dashboard</h1>
-        <p class="sub">Work Documentation</p>
 
         <div class="grid">
             <RouterLink v-for="p in pages" :key="p.to" :to="p.to" class="card">
