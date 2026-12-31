@@ -89,7 +89,7 @@ const groups = [
 }
 
 .group-label {
-    font-size: 12px;
+    font-size: 20px;
     font-weight: 700;
     letter-spacing: 2.5px;
     text-transform: uppercase;
@@ -100,12 +100,14 @@ const groups = [
 }
 
 .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 20px;
 }
 
 .card {
+    flex: 0 1 calc((100% - 40px) / 3);
     background: white;
     border: 1px solid #e5e7eb;
     border-radius: 16px;
@@ -113,6 +115,7 @@ const groups = [
     text-decoration: none;
     color: inherit;
     transition: .2s;
+    box-sizing: border-box;
 }
 
 .card:hover {
@@ -150,9 +153,10 @@ const groups = [
 }
 
 @media (max-width: 900px) {
-    .grid {
-        grid-template-columns: repeat(2, 1fr);
+    .card {
+        flex-basis: calc((100% - 20px) / 2);
     }
+
 }
 
 @media (max-width: 600px) {
@@ -164,8 +168,8 @@ const groups = [
         font-size: 34px;
     }
 
-    .grid {
-        grid-template-columns: 1fr;
+    .card {
+        flex-basis: 100%;
     }
 }
 </style>
