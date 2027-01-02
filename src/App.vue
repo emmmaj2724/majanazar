@@ -26,7 +26,8 @@ const open = ref(false)
             <div class="menu">
               <RouterLink to="/fruit-vege/dalandan" @click="open = false">Dalandan</RouterLink>
               <RouterLink to="/fruit-vege/chili" @click="open = false">Chili</RouterLink>
-              <RouterLink to="/fruit-vege/sitaw" @click="open = false">Sitaw</RouterLink>
+              <RouterLink to="/fruit-vege/sitaw" @click="open = false">String Beans</RouterLink>
+              <RouterLink to="/fruit-vege/okra" @click="open = false">Okra</RouterLink>
             </div>
           </div>
         </div>

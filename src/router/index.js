@@ -4,6 +4,7 @@ import DalandanPage from '../views/DalandanPage.vue'
 import ChiliPage from '../views/ChiliPage.vue'
 import SitawPage from '../views/SitawPage.vue'
 import DairyPage from '../views/DairyPage.vue'
+import OkraPage from '../views/OkraPage.vue'
 import CertificatesPage from '../views/CertificatePage.vue'
 
 const router = createRouter({
@@ -13,7 +14,7 @@ const router = createRouter({
         { path: '/fruit-vege/dalandan', name: 'dalandan', component: DalandanPage },
         { path: '/fruit-vege/chili', name: 'chili', component: ChiliPage },
         { path: '/fruit-vege/sitaw', name: 'sitaw', component: SitawPage },
-        { path: '/fruit-vege/okra', name: 'okra', component: DalandanPage },
+        { path: '/fruit-vege/okra', name: 'okra', component: OkraPage },
         { path: '/dairy-farmer', name: 'dairy', component: DairyPage },
         { path: '/certificates', component: CertificatesPage },
     ],

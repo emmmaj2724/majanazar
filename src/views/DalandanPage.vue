@@ -9,11 +9,11 @@ const images = Object.keys(modules)
     .map((path) => modules[path])
 
 const captions = [
-    { title: 'Harvesting in the Orchard', caption: 'Harvesting dalandan fruits and placing them in a woven basket while walking along the orchard path.' },
-    { title: 'Freshly Picked Fruits', caption: 'Proudly displaying freshly picked green dalandan fruits during harvest.' },
-    { title: 'Sorting the Harvest', caption: 'Sorting and holding harvested fruits over the basket in the orchard.' },
-    { title: 'Working Between Trees', caption: 'Walking between citrus trees to continue picking fruits in the field.' },
-    { title: 'Picking from the Branches', caption: 'Carefully picking green dalandan fruits directly from the tree branches.' },
+    { title: 'Picking from the Branches', caption: 'Picking mature dalandan fruits by hand directly from the branches and placing them in the woven basket tied at the side.' },
+    { title: 'Harvesting by Hand', caption: 'Harvesting each fruit by hand, carefully twisting it from the branch to avoid damaging the tree or the other fruits.' },
+    { title: 'Moving Between Trees', caption: 'Moving between the citrus trees in the orchard to continue picking, carrying the harvested fruits to the basket.' },
+    { title: 'Collecting the Harvest', caption: 'Carrying the woven basket while working, collecting the picked dalandan fruits while moving from one tree to the next.' },
+    { title: 'Selecting Ripe Fruits', caption: 'Checking the fruits on the higher branches and picking only those ready for harvest, leaving the unripe ones on the tree.' },
 ]
 
 const photos = images.map((src, i) => ({
@@ -44,8 +44,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <header class="page-header">
             <p class="eyebrow">Fruit / Vegetable Picking</p>
             <h1>Citrus / Dalandan</h1>
-            <p class="subtitle">Picking work documentation showing harvesting, sorting, and handling of dalandan fruits
-                in the orchard.</p>
+            <p class="subtitle">Harvesting dalandan fruits in the orchard, from selecting ripe fruits on the
+                branches to collecting them in a woven basket.</p>
         </header>
 
         <article v-for="(photo, i) in photos" :key="photo.src" class="row" :class="{ reverse: i % 2 === 1 }">
@@ -146,11 +146,6 @@ figure img {
     aspect-ratio: 1 / 1;
     object-fit: cover;
     display: block;
-    transition: transform .3s;
-}
-
-figure:hover img {
-    transform: scale(1.03);
 }
 
 .text span {
@@ -206,10 +201,6 @@ figure:hover img {
     object-fit: contain;
     border-radius: 12px;
     margin: 0 auto;
-}
-
-.lightbox-figure:hover img {
-    transform: none;
 }
 
 .lightbox figcaption {

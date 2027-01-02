@@ -8,10 +8,17 @@ const images = Object.keys(modules)
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((p) => modules[p])
 
+const labuyoModules = import.meta.glob('../assets/images/Chili/ChiliLabuyo/*.{jpg,jpeg,png,webp}', {
+    eager: true, import: 'default',
+})
+const labuyo = Object.keys(labuyoModules)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((p) => labuyoModules[p])
+
 const groups = [
     {
         number: '01', title: 'In the Field',
-        description: 'Entering the chili field with harvesting buckets and walking through rows of chili plants to begin the day\u2019s picking work.',
+        description: 'Entering the chili field with harvesting buckets and walking through rows of chili plants to begin the day’s picking work.',
         photos: [{ src: images[0] }, { src: images[1] }],
     },
     {
@@ -25,18 +32,34 @@ const groups = [
         photos: [{ src: images[6] }, { src: images[7] }, { src: images[8] }],
     },
     {
-        number: '04', title: 'Packaging',
-        description: 'Sorting and packing the harvested chili peppers, preparing them for transport and delivery after picking.',
-        photos: [{ src: images[9] }, { src: images[10] }, { src: images[11] }, { src: images[12] }, { src: images[13] }, { src: images[14] }],
+        number: '04', title: 'Siling Labuyo — In the Field',
+        description: 'Working among rows of siling labuyo plants, carrying a woven basket for collecting the small red chili peppers.',
+        photos: [{ src: labuyo[0] }, { src: labuyo[1] }],
+    },
+    {
+        number: '05', title: 'Siling Labuyo — Picking by Hand',
+        description: 'Picking ripe red siling labuyo peppers by hand, carefully selecting mature fruits from the plants one by one.',
+        photos: [{ src: labuyo[2] }, { src: labuyo[3] }, { src: labuyo[4] }, { src: labuyo[5] }],
+    },
+    {
+        number: '06', title: 'Siling Labuyo — Harvest Collected',
+        description: 'Holding the freshly picked siling labuyo peppers, with the woven basket ready for collecting the harvest.',
+        photos: [{ src: labuyo[6] }, { src: labuyo[7] }, { src: labuyo[8] }, { src: labuyo[9] }],
     },
 ]
 
 // Lightbox
-const allPhotos = groups.flatMap(g => g.photos)
+const allPhotos = groups.flatMap(g => g.photos.map(p => ({
+    ...p,
+    title: g.title,
+    caption: g.description,
+}))).filter(p => p.src)
 const selected = ref(null)
 const current = computed(() => selected.value === null ? null : allPhotos[selected.value])
 
-function open(photo) { selected.value = allPhotos.indexOf(photo) }
+function open(photo) {
+    selected.value = allPhotos.findIndex(p => p.src === photo.src)
+}
 function close() { selected.value = null }
 function next() { selected.value = (selected.value + 1) % allPhotos.length }
 function prev() { selected.value = (selected.value - 1 + allPhotos.length) % allPhotos.length }
@@ -54,9 +77,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <main class="page">
         <header class="page-header">
             <p class="eyebrow">Fruit / Vegetable Picking</p>
-            <h1>Chili / Siling Haba</h1>
-            <p class="subtitle">Harvesting green chili peppers by hand, from working in the field to collecting and
-                packing the harvest.</p>
+            <h1>Chili / Siling Haba &amp; Labuyo</h1>
+            <p class="subtitle">Harvesting chili peppers by hand, from green siling haba to ripe red siling labuyo,
+                working in the field and collecting the harvest.</p>
         </header>
 
         <section v-for="group in groups" :key="group.number" class="group">
@@ -82,7 +105,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <div v-if="current" class="lightbox" @click="close">
             <button class="close" @click="close">×</button>
             <button class="nav prev" @click.stop="prev">‹</button>
-            <img :src="current.src" alt="Chili picking enlarged" @click.stop />
+            <figure class="lightbox-figure" @click.stop>
+                <img :src="current.src" :alt="current.title" />
+                <figcaption><strong>{{ current.title }}</strong><span>{{ current.caption }}</span></figcaption>
+            </figure>
             <button class="nav next" @click.stop="next">›</button>
             <p class="counter">{{ selected + 1 }} / {{ allPhotos.length }}</p>
         </div>
@@ -178,11 +204,6 @@ figure img {
     object-position: center top;
     border-radius: 16px;
     display: block;
-    transition: transform .3s;
-}
-
-figure:hover img {
-    transform: scale(1.03);
 }
 
 .grid-4 {
@@ -236,11 +257,37 @@ figure:hover img {
     padding: 40px 80px;
 }
 
-.lightbox>img {
+.lightbox-figure {
+    cursor: default;
+    overflow: visible;
+    text-align: center;
+}
+
+.lightbox-figure img {
     max-width: 100%;
-    max-height: 88vh;
+    max-height: 80vh;
+    width: auto;
+    aspect-ratio: auto;
     object-fit: contain;
     border-radius: 12px;
+    margin: 0 auto;
+}
+
+.lightbox figcaption {
+    color: white;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.lightbox figcaption span {
+    color: rgba(255, 255, 255, .75);
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .lightbox button {

@@ -8,28 +8,58 @@ const images = Object.keys(modules)
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((p) => modules[p])
 
+const turoModules = import.meta.glob('../assets/images/Sitaw/SitawTuro/*.{jpg,jpeg,png,webp}', {
+    eager: true, import: 'default',
+})
+const turo = Object.keys(turoModules)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .map((p) => turoModules[p])
+
 const groups = [
     {
-        number: '01', title: 'In the Field',
-        description: 'Walking through rows of sitaw plants supported by trellises, checking the vines for long pods ready for harvest.',
+        number: '01', title: 'Sitaw na Haba — In the Field',
+        description: 'Walking through rows of sitaw na haba plants supported by trellises, checking the vines for long pods ready for harvest.',
         photos: [{ src: images[0] }, { src: images[1] }],
     },
     {
-        number: '02', title: 'Picking by Hand',
-        description: 'Carefully harvesting long sitaw pods by hand from the vines, picking from top to bottom without damaging the plants.',
+        number: '02', title: 'Sitaw na Haba — Picking by Hand',
+        description: 'Carefully harvesting long sitaw na haba pods by hand from the vines, picking from top to bottom without damaging the plants.',
         photos: [{ src: images[2] }, { src: images[3] }, { src: images[4] }, { src: images[5] }],
     },
     {
-        number: '03', title: 'Freshly Picked',
-        description: 'Showing freshly picked sitaw na turo, with long green pods harvested directly from the vines.',
+        number: '03', title: 'Sitaw na Haba — Freshly Picked',
+        description: 'Showing freshly picked sitaw na haba, with long green pods harvested directly from the vines.',
         photos: [{ src: images[6] }, { src: images[7] }],
+    },
+    {
+        number: '04', title: 'Sitaw na Turo — In the Field',
+        description: 'Working in a wide open field of sitaw na turo, a bush-type string bean grown without trellises, under the morning sun.',
+        photos: [{ src: turo[5] }, { src: turo[1] }, { src: turo[7] }, { src: turo[8] }],
+    },
+    {
+        number: '05', title: 'Sitaw na Turo — Picking by Hand',
+        description: 'Bending down to pick sitaw na turo pods by hand from the low bushy plants, moving row by row through the field.',
+        photos: [{ src: turo[4] }, { src: turo[11] }, { src: turo[13] }, { src: turo[14] }],
+    },
+    {
+        number: '06', title: 'Sitaw na Turo — Bundling the Harvest',
+        description: 'Gathering and bundling the freshly picked sitaw na turo pods by hand, preparing the harvest after picking.',
+        photos: [{ src: turo[10] }, { src: turo[2] }, { src: turo[3] }, { src: turo[12] }],
     },
 ]
 
-const allPhotos = groups.flatMap(g => g.photos).filter(p => p.src)
+// Lightbox
+const allPhotos = groups.flatMap(g => g.photos.map(p => ({
+    ...p,
+    title: g.title,
+    caption: g.description,
+}))).filter(p => p.src)
 const selected = ref(null)
 const current = computed(() => selected.value === null ? null : allPhotos[selected.value])
-function open(photo) { selected.value = allPhotos.indexOf(photo) }
+
+function open(photo) {
+    selected.value = allPhotos.findIndex(p => p.src === photo.src)
+}
 function close() { selected.value = null }
 function next() { selected.value = (selected.value + 1) % allPhotos.length }
 function prev() { selected.value = (selected.value - 1 + allPhotos.length) % allPhotos.length }
@@ -47,31 +77,50 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     <main class="page">
         <header class="page-header">
             <p class="eyebrow">Fruit / Vegetable Picking</p>
-            <h1>Sitaw na Turo / String Beans</h1>
-            <p class="subtitle">Harvesting long string beans by hand from trellised vines in the field.</p>
+            <h1>Sitaw / String Beans</h1>
+            <p class="subtitle">Harvesting sitaw by hand, from sitaw na haba grown on trellises to sitaw na turo grown
+                in open fields.</p>
         </header>
 
-        <section v-for="group in groups" :key="group.number" class="group">
-            <div class="group-head">
-                <span>{{ group.number }}</span>
-                <h2>{{ group.title }}</h2>
-                <p>{{ group.description }}</p>
+        <template v-for="group in groups" :key="group.number">
+            <div v-if="group.number === '01'" class="divider">
+                <span></span>
+                <p>Sitaw na Haba</p>
+                <span></span>
             </div>
-            <div class="grid" :class="{
-                'grid-4': group.photos.length === 4,
-                'grid-3': group.photos.length === 3,
-                'grid-1': group.photos.length === 1
-            }">
-                <figure v-for="photo in group.photos" :key="photo.src" @click="open(photo)">
-                    <img :src="photo.src" alt="Sitaw picking" loading="lazy" />
-                </figure>
-            </div>
-        </section>
 
+            <div v-if="group.number === '04'" class="divider">
+                <span></span>
+                <p>Sitaw na Turo</p>
+                <span></span>
+            </div>
+
+            <section class="group">
+                <div class="group-head">
+                    <span>{{ group.number }}</span>
+                    <h2>{{ group.title }}</h2>
+                    <p>{{ group.description }}</p>
+                </div>
+                <div class="grid" :class="{
+                    'grid-4': group.photos.length === 4,
+                    'grid-3': group.photos.length === 3,
+                    'grid-1': group.photos.length === 1
+                }">
+                    <figure v-for="photo in group.photos" :key="photo.src" @click="open(photo)">
+                        <img :src="photo.src" alt="Sitaw picking" loading="lazy" />
+                    </figure>
+                </div>
+            </section>
+        </template>
+
+        <!-- Lightbox -->
         <div v-if="current" class="lightbox" @click="close">
             <button class="close" @click="close">×</button>
             <button class="nav prev" @click.stop="prev">‹</button>
-            <img :src="current.src" alt="Sitaw picking enlarged" @click.stop />
+            <figure class="lightbox-figure" @click.stop>
+                <img :src="current.src" :alt="current.title" />
+                <figcaption><strong>{{ current.title }}</strong><span>{{ current.caption }}</span></figcaption>
+            </figure>
             <button class="nav next" @click.stop="next">›</button>
             <p class="counter">{{ selected + 1 }} / {{ allPhotos.length }}</p>
         </div>
@@ -114,6 +163,28 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
     color: #6b7280;
     font-size: 16px;
     line-height: 1.65;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.divider span {
+    flex: 1;
+    height: 1px;
+    background: #d1d5db;
+}
+
+.divider p {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #14532d;
+    white-space: nowrap;
 }
 
 .group-head {
@@ -166,11 +237,6 @@ figure img {
     object-fit: cover;
     object-position: center top;
     display: block;
-    transition: transform .3s;
-}
-
-figure:hover img {
-    transform: scale(1.03);
 }
 
 .grid-4 {
@@ -207,6 +273,7 @@ figure:hover img {
     aspect-ratio: 16 / 9;
 }
 
+/* Lightbox */
 .lightbox {
     position: fixed;
     inset: 0;
@@ -217,11 +284,37 @@ figure:hover img {
     padding: 40px 80px;
 }
 
-.lightbox>img {
+.lightbox-figure {
+    cursor: default;
+    overflow: visible;
+    text-align: center;
+}
+
+.lightbox-figure img {
     max-width: 100%;
-    max-height: 88vh;
+    max-height: 80vh;
+    width: auto;
+    aspect-ratio: auto;
     object-fit: contain;
     border-radius: 12px;
+    margin: 0 auto;
+}
+
+.lightbox figcaption {
+    color: white;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.lightbox figcaption span {
+    color: rgba(255, 255, 255, .75);
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .lightbox button {

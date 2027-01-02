@@ -4,8 +4,9 @@ const groups = [
         label: 'Fruit / Vegetable Picking',
         pages: [
             { title: 'Citrus / Dalandan', desc: 'Picking, sorting and packing dalandan', icon: '🍃', to: '/fruit-vege/dalandan' },
-            { title: 'Chili / Siling Haba', desc: 'Picking and packaging chili by hand', icon: '🌶️', iconClass: 'green-chili', to: '/fruit-vege/chili' },
-            { title: 'String Beans / Sitaw na Turo', desc: 'Harvesting long string beans from vines', icon: '🫛', to: '/fruit-vege/sitaw' },
+            { title: 'Chili / Siling Haba at Labuyo', desc: 'Picking green and red chili peppers by hand', icon: '🌶', to: '/fruit-vege/chili' },
+            { title: 'Sitaw / String Beans', desc: 'Harvesting sitaw na haba and sitaw na turo by hand', icon: '🫛', to: '/fruit-vege/sitaw' },
+            { title: 'Okra', desc: 'Picking, sorting and packing okra pods', icon: '🌿', to: '/fruit-vege/okra' },
         ],
     },
     {
@@ -36,7 +37,7 @@ const groups = [
             <h2 class="group-label">{{ group.label }}</h2>
             <div class="grid">
                 <RouterLink v-for="p in group.pages" :key="p.to" :to="p.to" class="card">
-                    <div class="icon" :class="p.iconClass">{{ p.icon }}</div>
+                    <div class="icon">{{ p.icon }}</div>
                     <h3>{{ p.title }}</h3>
                     <p>{{ p.desc }}</p>
                     <span class="view">View documentation →</span>
@@ -52,10 +53,6 @@ const groups = [
     display: flex;
     flex-direction: column;
     gap: 56px;
-}
-
-.green-chili {
-    filter: hue-rotate(100deg) saturate(1);
 }
 
 .page-header {
@@ -156,7 +153,6 @@ const groups = [
     .card {
         flex-basis: calc((100% - 20px) / 2);
     }
-
 }
 
 @media (max-width: 600px) {
